@@ -1,0 +1,93 @@
+When you open your `~/.ssh/config` file, you may be annoyed to discover no syntax highlighting. We sympathize!
+
+## The Reason
+
+Sublime Text cannot match on the full path to decide whether to activate a syntax definition. Unfortunately, this means that we have to choose between `config` being aggressively assigned to SSH Config (even though files like `.git/config` also exist) or leaving it unconnected.
+
+## The Solutions
+
+There are a few possible ways for you to fix this automatically (i.e. without selecting the syntax each time you open `~/.ssh/config`).
+
+### Use the command palette
+
+If you use the command palette command for "SSH Config: Open SSH Config File," syntax highlighting will be applied automatically.
+
+### Use a path-aware syntax changer
+
+There are two significant packages that provide customizable rules for setting syntax highlighting. I've used both, and they're both great.
+
+#### ApplySyntax
+
+Add a block to your settings in the `"syntaxes"` array like this:
+
+```jsonc
+{
+    "reraise_exceptions": false,
+    "add_exts_to_lang_settings": false,
+
+    // Put your custom syntax rules here:
+    "syntaxes": [
+        {
+            "syntax": "SSH Config/SSH Config",
+            "rules": [
+                {"file_path": ".*/\\.ssh/config(~|$)"},
+                {"file_path": ".*/ssh_config(~|$)"},  // Optionally more rules
+            ],
+        },
+    ]
+}
+```
+
+#### AutoSetSyntax
+
+Add a block to your settings in the `"user_syntax_rules"` array like this:
+
+```jsonc
+{
+    "user_syntax_rules": [
+        {
+            "syntaxes": "scope:source.ssh_config",
+            "selector": "- source.ssh_config",
+            "rules": [
+                {
+                    "constraint": "path_contains_regex",
+                    "args": [
+                        "/\\.ssh/config(~|$)",
+                        "/ssh_config\\.d/.+\\.conf(~|$)",  // Optionally more rules
+                    ],
+                },
+            ],
+        },
+    ],
+}
+```
+
+### A custom view listener
+
+@giampaolo wrote some Python to run something like ApplySyntax and AutoSetSyntax:
+
+```py
+import sublime_plugin
+import os
+
+class ViewEvents(sublime_plugin.ViewEventListener):
+    def on_load(self):
+        fname = self.view.file_name()
+        no_syntax = (
+            fname
+            and not os.path.splitext(fname)[1]
+            and self.view.syntax().scope == "text.plain"
+        )
+        if no_syntax:
+            if fname.endswith(".ssh/config"):
+                # requires: https://github.com/robballou/sublimetext-sshconfig/
+                syntax = "Packages/SSH Config/SSH Config.sublime-syntax"
+                self.view.settings().set("syntax", syntax)
+```
+
+### Assign `config` to SSH Config
+
+> [!WARNING]
+> Not recommended. This will "steal" the file association from other files named `config`.
+
+Choose "Always open this file extension as..." from the syntax highlighting selection menu.
