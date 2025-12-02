@@ -32,7 +32,7 @@ Add a block to your settings in the `"syntaxes"` array like this:
     // Put your custom syntax rules here:
     "syntaxes": [
         {
-            "syntax": "SSH Config/SSH Config",
+            "syntax": "SSH Config/syntax/SSH Config",
             "rules": [
                 {"globmatch": "**/\\.ssh/config*"},
                 {"globmatch": "**/ssh_config*"},
