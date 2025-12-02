@@ -17,58 +17,12 @@ If you use the command palette command for **SSH Config: Open SSH Config File**,
 
 ### Use a path-aware syntax changer
 
-There are two significant packages that provide customizable rules for setting syntax highlighting. I've used both, and they're both great.
+There are two significant packages that provide customizable rules for setting syntax highlighting.
+Both [AutoSetSyntax][] and [ApplySyntax][] have default rules to pick our package where relevant,
+but you can add custom rules to extend the patterns.
+I've used both, and they're both great.
+You can customize their rules as shown in the appendix at the bottom of this page.
 
-
-#### [ApplySyntax][]
-
-Add a block to your settings in the `"syntaxes"` array like this:
-
-```jsonc
-{
-    "reraise_exceptions": false,
-    "add_exts_to_lang_settings": false,
-
-    // Put your custom syntax rules here:
-    "syntaxes": [
-        {
-            "syntax": "SSH Config/syntax/SSH Config",
-            "rules": [
-                {"globmatch": "**/\\.ssh/config*"},
-                {"globmatch": "**/ssh_config*"},
-                {"globmatch": "**/ssh_config.d/*.conf*"},
-                // Optionally more rules
-            ],
-        },
-    ],
-}
-```
-
-#### [AutoSetSyntax][]
-
-AutoSetSyntax **[has a built-in rule][ass-rule]** for SSH Config. If that's insufficient for your needs, you can add a block to your settings in the `"user_syntax_rules"` array like this:
-
-```jsonc
-{
-    "user_syntax_rules": [
-        {
-            "syntaxes": "scope:source.ssh_config",
-            "selector": "- source.ssh_config",
-            "rules": [
-                {
-                    "constraint": "path_contains_regex",
-                    "args": [
-                        "/\\.ssh/config",
-                        "/ssh_config($|~|\\.)",
-                        "/ssh_config\\.d/.+\\.conf",
-                        // Optionally more rules
-                    ],
-                },
-            ],
-        },
-    ],
-}
-```
 
 ### A custom view listener
 
@@ -101,7 +55,70 @@ class ViewEvents(sublime_plugin.ViewEventListener):
 Choose "Always open this file extension as..." from the syntax highlighting selection menu.
 
 
+## Appendix
+
+### Syntax changer package customization
+
+Both [AutoSetSyntax][] and [ApplySyntax][] have default rules to pick our package where relevant,
+but you can add custom rules to extend the patterns.
+
+#### [AutoSetSyntax][]
+
+This code sample, saved in *Packages/User/AutoSetSyntax.sublime-settings*,
+loosens the filename termination rules to allow, e.g. *~/.ssh/config.bak*:
+
+```jsonc
+{
+    "user_syntax_rules": [
+        {
+            "syntaxes": "scope:source.ssh_config",
+            "selector": "- source.ssh_config",
+            "rules": [
+                {
+                    "constraint": "path_contains_regex",
+                    "args": [
+                        "/\\.ssh/config",
+                        "/ssh_config($|~|\\.)",
+                        "/ssh_config\\.d/.+\\.conf",
+                        // Optionally more rules
+                    ],
+                },
+            ],
+        },
+    ],
+}
+```
+
+#### [ApplySyntax][]
+
+ApplySyntax has a [documentation site][as-docs]
+with explanations of various available rules.
+
+This code sample, saved in *Packages/User/ApplySyntax.sublime-settings*,
+loosens the filename termination rules to allow, e.g. *~/.ssh/config.bak*:
+
+```jsonc
+{
+    "reraise_exceptions": false,
+    "add_exts_to_lang_settings": false,
+
+    // Put your custom syntax rules here:
+    "syntaxes": [
+        {
+            "syntax": "SSH Config/syntax/SSH Config",
+            "rules": [
+                {"globmatch": "**/\\.ssh/config*"},
+                {"globmatch": "**/ssh_config*"},
+                {"globmatch": "**/ssh_config.d/*.conf*"},
+                // Optionally more rules
+            ],
+        },
+    ],
+}
+```
+
 [applysyntax]: https://packages.sublimetext.io/packages/ApplySyntax
 [autosetsyntax]: https://packages.sublimetext.io/packages/AutoSetSyntax
 [ass-rule]: https://github.com/jfcherng-sublime/ST-AutoSetSyntax/commit/8de7af533c26802823f2d1790a6439a5fde91224
 [custom-python]: https://github.com/robballou/sublimetext-sshconfig/issues/8#issuecomment-1925466267
+[as-docs]: https://facelessuser.github.io/ApplySyntax/usage/
