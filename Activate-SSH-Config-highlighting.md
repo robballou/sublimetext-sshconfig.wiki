@@ -4,19 +4,23 @@ When you open your `~/.ssh/config` file, you may be annoyed to discover no synta
 
 Sublime Text cannot match on the full path to decide whether to activate a syntax definition. Unfortunately, this means that we have to choose between `config` being aggressively assigned to SSH Config (even though files like `.git/config` also exist) or leaving it unconnected.
 
+
 ## The Solutions
 
 There are a few possible ways for you to fix this automatically (i.e. without selecting the syntax each time you open `~/.ssh/config`).
 
+
 ### Use the command palette
 
-If you use the command palette command for "SSH Config: Open SSH Config File," syntax highlighting will be applied automatically.
+If you use the command palette command for **SSH Config: Open SSH Config File**, syntax highlighting will be applied automatically.
+
 
 ### Use a path-aware syntax changer
 
 There are two significant packages that provide customizable rules for setting syntax highlighting. I've used both, and they're both great.
 
-#### ApplySyntax
+
+#### [ApplySyntax][]
 
 Add a block to your settings in the `"syntaxes"` array like this:
 
@@ -30,17 +34,19 @@ Add a block to your settings in the `"syntaxes"` array like this:
         {
             "syntax": "SSH Config/SSH Config",
             "rules": [
-                {"file_path": ".*/\\.ssh/config(~|$)"},
-                {"file_path": ".*/ssh_config(~|$)"},  // Optionally more rules
+                {"globmatch": "**/\\.ssh/config*"},
+                {"globmatch": "**/ssh_config*"},
+                {"globmatch": "**/ssh_config.d/*.conf*"},
+                // Optionally more rules
             ],
         },
-    ]
+    ],
 }
 ```
 
-#### AutoSetSyntax
+#### [AutoSetSyntax][]
 
-Add a block to your settings in the `"user_syntax_rules"` array like this:
+AutoSetSyntax **[has a built-in rule][ass-rule]** for SSH Config. If that's insufficient for your needs, you can add a block to your settings in the `"user_syntax_rules"` array like this:
 
 ```jsonc
 {
@@ -52,8 +58,10 @@ Add a block to your settings in the `"user_syntax_rules"` array like this:
                 {
                     "constraint": "path_contains_regex",
                     "args": [
-                        "/\\.ssh/config(~|$)",
-                        "/ssh_config\\.d/.+\\.conf(~|$)",  // Optionally more rules
+                        "/\\.ssh/config",
+                        "/ssh_config($|~|\\.)",
+                        "/ssh_config\\.d/.+\\.conf",
+                        // Optionally more rules
                     ],
                 },
             ],
@@ -64,7 +72,7 @@ Add a block to your settings in the `"user_syntax_rules"` array like this:
 
 ### A custom view listener
 
-@giampaolo wrote some Python to run something like ApplySyntax and AutoSetSyntax:
+[@giampaolo wrote some Python][custom-python] to run something like [ApplySyntax][] and [AutoSetSyntax][] do:
 
 ```py
 import sublime_plugin
@@ -80,7 +88,7 @@ class ViewEvents(sublime_plugin.ViewEventListener):
         )
         if no_syntax:
             if fname.endswith(".ssh/config"):
-                # requires: https://github.com/robballou/sublimetext-sshconfig/
+                # requires: https://github.com/robballou/sublimetext-sshconfig
                 syntax = "Packages/SSH Config/SSH Config.sublime-syntax"
                 self.view.settings().set("syntax", syntax)
 ```
@@ -91,3 +99,9 @@ class ViewEvents(sublime_plugin.ViewEventListener):
 > Not recommended. This will "steal" the file association from other files named `config`.
 
 Choose "Always open this file extension as..." from the syntax highlighting selection menu.
+
+
+[applysyntax]: https://packages.sublimetext.io/packages/ApplySyntax
+[autosetsyntax]: https://packages.sublimetext.io/packages/AutoSetSyntax
+[ass-rule]: https://github.com/jfcherng-sublime/ST-AutoSetSyntax/commit/8de7af533c26802823f2d1790a6439a5fde91224
+[custom-python]: https://github.com/robballou/sublimetext-sshconfig/issues/8#issuecomment-1925466267
